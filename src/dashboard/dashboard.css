@@ -1,0 +1,7 @@
+/* Styles used only by the Parent/Admin dashboards (scoped by class name) */
+.dash-card {
+  border-radius: 1rem;
+  border: 1px solid rgb(226 232 240 / 0.7);
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+}

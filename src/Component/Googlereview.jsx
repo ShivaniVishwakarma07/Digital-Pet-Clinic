@@ -103,7 +103,7 @@ import { Star } from "lucide-react";
 
 const GoogleReviews = () => {
   return (
-    <section className="bg-white py-20 px-6">
+    <section className="bg-white py-12 md:py-16 px-6">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-12">
           <h2 className="mt-3 text-3xl lg:text-4xl font-semibold text-[#111]">

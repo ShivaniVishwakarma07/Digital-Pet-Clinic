@@ -108,7 +108,7 @@ export default function DoctorsShowcase() {
   }, []);
 
   return (
-    <section className="py-16 bg-[#f7f7f5]">
+    <section className="py-10 md:py-12 bg-[#f7f7f5]">
       <div className="max-w-7xl mx-auto px-6">
         <div className="text-center mb-10">
           <span className="text-xs uppercase tracking-[0.3em] text-[#184f4b]/70">

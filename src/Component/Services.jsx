@@ -416,7 +416,7 @@ const trust = [
 
 export default function Services() {
   return (
-    <section className="relative bg-[#F7FAFF] py-24 overflow-hidden">
+    <section className="relative bg-[#F7FAFF] py-12 md:py-16 overflow-hidden">
       <div className="absolute inset-0">
         <div className="absolute left-0 top-0 h-96 w-96 rounded-full bg-blue-100 blur-[130px]" />
         <div className="absolute right-0 bottom-0 h-96 w-96 rounded-full bg-cyan-100 blur-[150px]" />

@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -19,8 +18,7 @@ export default function ContactCorporate() {
   const [result, setResult] = useState("");
 
   /* FEEDBACK */
-  const [showFeedback, setShowFeedback] =
-    useState(false);
+  const [showFeedback, setShowFeedback] = useState(false);
 
   const [rating, setRating] = useState(0);
 
@@ -28,14 +26,11 @@ export default function ContactCorporate() {
 
   const [formData, setFormData] = useState({});
 
-  const maxStep =
-    formType === "organisation" ? 4 : 3;
+  const maxStep = formType === "organisation" ? 4 : 3;
 
-  const nextStep = () =>
-    step < maxStep && setStep(step + 1);
+  const nextStep = () => step < maxStep && setStep(step + 1);
 
-  const prevStep = () =>
-    step > 1 && setStep(step - 1);
+  const prevStep = () => step > 1 && setStep(step - 1);
 
   const handleChange = (e) => {
     setFormData({
@@ -73,10 +68,7 @@ Consultations Per Month: ${formData.approx_consultations_per_month}
     }
 
     const templateParams = {
-      form_type:
-        formType === "pet"
-          ? "Pet Owner"
-          : "Organization / Rescuer",
+      form_type: formType === "pet" ? "Pet Owner" : "Organization / Rescuer",
 
       full_name: formData.full_name,
       email: formData.email,
@@ -91,27 +83,24 @@ Consultations Per Month: ${formData.approx_consultations_per_month}
         import.meta.env.VITE_EMAIL_SERVICE_ID,
         import.meta.env.VITE_EMAIL_TEMPLATE_ID,
         templateParams,
-        import.meta.env.VITE_EMAIL_PUBLIC_KEY
+        import.meta.env.VITE_EMAIL_PUBLIC_KEY,
       );
-    
+
       setResult(
-        "🎉 Thank you for contacting Digital Pet Clinic. Your form has been submitted successfully. Our team will review your request and contact you shortly."
+        "🎉 Thank you for contacting Digital Pet Clinic. Your form has been submitted successfully. Our team will review your request and contact you shortly.",
       );
-    
+
       setFormData({});
       setStep(1);
-    
     } catch (error) {
       console.error(error);
-    
-      setResult(
-        "❌ Submission failed. Please try again after some time."
-      );
+
+      setResult("❌ Submission failed. Please try again after some time.");
     }
   };
 
   return (
-    <section className="relative min-h-screen bg-[#f6f6f4] overflow-hidden">
+    <section className="relative bg-[#f6f6f4] overflow-hidden">
       {/* BACKGROUND */}
 
       <div className="absolute top-[-250px] left-1/2 -translate-x-1/2 w-[700px] h-[700px] bg-[#0078AE]/10 rounded-full blur-[160px]" />
@@ -128,9 +117,11 @@ Consultations Per Month: ${formData.approx_consultations_per_month}
           mx-auto
           px-5
           lg:px-8
-          py-10
+          py-8
+          lg:py-12
           grid
           lg:grid-cols-[290px_1fr]
+          lg:items-start
           gap-8
         "
       >
@@ -194,8 +185,7 @@ Consultations Per Month: ${formData.approx_consultations_per_month}
             </h2>
 
             <p className="text-gray-500 mt-5 leading-relaxed text-[14px]">
-              Premium veterinary consultations
-              globally.
+              Premium veterinary consultations globally.
             </p>
 
             {/* STEPS */}
@@ -231,16 +221,11 @@ Consultations Per Month: ${formData.approx_consultations_per_month}
                 <PremiumStep
                   current={step}
                   number={2}
-                  title={
-                    formType === "pet"
-                      ? "Pet Details"
-                      : "Organisation"
-                  }
+                  title={formType === "pet" ? "Pet Details" : "Organisation"}
                   subtitle="Consultation details"
                 />
 
-                {formType ===
-                  "organisation" && (
+                {formType === "organisation" && (
                   <PremiumStep
                     current={step}
                     number={3}
@@ -251,12 +236,7 @@ Consultations Per Month: ${formData.approx_consultations_per_month}
 
                 <PremiumStep
                   current={step}
-                  number={
-                    formType ===
-                    "organisation"
-                      ? 4
-                      : 3
-                  }
+                  number={formType === "organisation" ? 4 : 3}
                   title="Final Query"
                   subtitle="Describe concern"
                 />
@@ -268,12 +248,7 @@ Consultations Per Month: ${formData.approx_consultations_per_month}
                 <div className="flex justify-between text-[10px] uppercase tracking-[0.2em] text-gray-400 mb-3">
                   <span>Progress</span>
 
-                  <span>
-                    {Math.round(
-                      (step / maxStep) * 100
-                    )}
-                    %
-                  </span>
+                  <span>{Math.round((step / maxStep) * 100)}%</span>
                 </div>
 
                 <div className="h-2 rounded-full bg-gray-200 overflow-hidden">
@@ -297,9 +272,7 @@ Consultations Per Month: ${formData.approx_consultations_per_month}
             </div>
           </div>
 
-          <div className="text-xs text-gray-400">
-            Fast • Secure • Global
-          </div>
+          <div className="text-xs text-gray-400">Fast • Secure • Global</div>
         </motion.div>
 
         {/* FORM */}
@@ -351,9 +324,7 @@ Consultations Per Month: ${formData.approx_consultations_per_month}
               />
 
               <ToggleBtn
-                active={
-                  formType === "organisation"
-                }
+                active={formType === "organisation"}
                 label="Organisation"
                 onClick={() => {
                   setFormType("organisation");
@@ -365,10 +336,7 @@ Consultations Per Month: ${formData.approx_consultations_per_month}
 
           {/* FORM */}
 
-          <form
-            onSubmit={onSubmit}
-            className="space-y-10 relative z-10"
-          >
+          <form onSubmit={onSubmit} className="space-y-10 relative z-10">
             <AnimatePresence mode="wait">
               {/* STEP 1 */}
 
@@ -398,9 +366,7 @@ Consultations Per Month: ${formData.approx_consultations_per_month}
                       label="Full Name"
                       name="full_name"
                       icon={<User size={15} />}
-                      value={
-                        formData.full_name
-                      }
+                      value={formData.full_name}
                       onChange={handleChange}
                       required
                     />
@@ -474,18 +440,14 @@ Consultations Per Month: ${formData.approx_consultations_per_month}
                         label="Pet Name"
                         name="pet_name"
                         icon={<Dog size={15} />}
-                        value={
-                          formData.pet_name
-                        }
+                        value={formData.pet_name}
                         onChange={handleChange}
                       />
 
                       <SelectField
                         label="Pet Category"
                         name="pet_category"
-                        value={
-                          formData.pet_category
-                        }
+                        value={formData.pet_category}
                         onChange={handleChange}
                         options={[
                           "Dog/Cat",
@@ -500,9 +462,7 @@ Consultations Per Month: ${formData.approx_consultations_per_month}
                       <SelectField
                         label="Preferred Platform"
                         name="preferred_platform"
-                        value={
-                          formData.preferred_platform
-                        }
+                        value={formData.preferred_platform}
                         onChange={handleChange}
                         options={[
                           "WhatsApp",
@@ -515,9 +475,7 @@ Consultations Per Month: ${formData.approx_consultations_per_month}
                       <Field
                         label="Contact ID / Number"
                         name="contact_id_number"
-                        value={
-                          formData.contact_id_number
-                        }
+                        value={formData.contact_id_number}
                         onChange={handleChange}
                       />
                     </Grid>
@@ -526,9 +484,7 @@ Consultations Per Month: ${formData.approx_consultations_per_month}
                       <SelectField
                         label="Category"
                         name="category"
-                        value={
-                          formData.category
-                        }
+                        value={formData.category}
                         onChange={handleChange}
                         options={[
                           "Zoo",
@@ -543,27 +499,21 @@ Consultations Per Month: ${formData.approx_consultations_per_month}
                       <Field
                         label="Organisation Name"
                         name="organisation_rescuer_name"
-                        value={
-                          formData.organisation_rescuer_name
-                        }
+                        value={formData.organisation_rescuer_name}
                         onChange={handleChange}
                       />
 
                       <Field
                         label="Contact Number"
                         name="contact_number"
-                        value={
-                          formData.contact_number
-                        }
+                        value={formData.contact_number}
                         onChange={handleChange}
                       />
 
                       <Field
                         label="Social Media"
                         name="social_media_ig_fb"
-                        value={
-                          formData.social_media_ig_fb
-                        }
+                        value={formData.social_media_ig_fb}
                         onChange={handleChange}
                       />
                     </Grid>
@@ -604,9 +554,7 @@ Consultations Per Month: ${formData.approx_consultations_per_month}
                     name="message"
                     rows="6"
                     required
-                    value={
-                      formData.message || ""
-                    }
+                    value={formData.message || ""}
                     onChange={handleChange}
                     placeholder="Tell us about your concern..."
                     className="
@@ -652,15 +600,13 @@ Consultations Per Month: ${formData.approx_consultations_per_month}
             </AnimatePresence>
           </form>
 
-
-
           {/* RESULT */}
 
           {result && (
-  <motion.div
-    initial={{ opacity: 0, y: 10 }}
-    animate={{ opacity: 1, y: 0 }}
-    className={`
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className={`
       mt-6
       rounded-2xl
       p-4
@@ -671,14 +617,14 @@ Consultations Per Month: ${formData.approx_consultations_per_month}
         result.includes("successfully")
           ? "bg-green-50 border border-green-200 text-green-700"
           : result.includes("Submitting")
-          ? "bg-blue-50 border border-blue-200 text-blue-700"
-          : "bg-red-50 border border-red-200 text-red-700"
+            ? "bg-blue-50 border border-blue-200 text-blue-700"
+            : "bg-red-50 border border-red-200 text-red-700"
       }
     `}
-  >
-    {result}
-  </motion.div>
-)}
+            >
+              {result}
+            </motion.div>
+          )}
         </motion.div>
       </div>
     </section>
@@ -687,12 +633,7 @@ Consultations Per Month: ${formData.approx_consultations_per_month}
 
 /* PREMIUM STEP */
 
-function PremiumStep({
-  current,
-  number,
-  title,
-  subtitle,
-}) {
+function PremiumStep({ current, number, title, subtitle }) {
   const active = current === number;
   const completed = current > number;
 
@@ -724,8 +665,8 @@ function PremiumStep({
             active
               ? "bg-[#0078AE] text-white border-[#0078AE]"
               : completed
-              ? "bg-gray-900 text-white border-gray-900"
-              : "bg-white text-gray-500 border-gray-200"
+                ? "bg-gray-900 text-white border-gray-900"
+                : "bg-white text-gray-500 border-gray-200"
           }
         `}
       >
@@ -735,17 +676,13 @@ function PremiumStep({
       <div className="pt-0.5">
         <h4
           className={`font-semibold text-sm tracking-tight ${
-            active
-              ? "text-[#0078AE]"
-              : "text-gray-500"
+            active ? "text-[#0078AE]" : "text-gray-500"
           }`}
         >
           {title}
         </h4>
 
-        <p className="text-xs text-gray-400 mt-1">
-          {subtitle}
-        </p>
+        <p className="text-xs text-gray-400 mt-1">{subtitle}</p>
       </div>
     </motion.div>
   );
@@ -754,28 +691,18 @@ function PremiumStep({
 /* HELPERS */
 
 const Grid = ({ children }) => (
-  <div className="grid md:grid-cols-2 gap-6">
-    {children}
-  </div>
+  <div className="grid md:grid-cols-2 gap-6">{children}</div>
 );
 
 const Right = ({ children }) => (
-  <div className="flex justify-end mt-8">
-    {children}
-  </div>
+  <div className="flex justify-end mt-8">{children}</div>
 );
 
 const Between = ({ children }) => (
-  <div className="flex justify-between mt-8">
-    {children}
-  </div>
+  <div className="flex justify-between mt-8">{children}</div>
 );
 
-function ToggleBtn({
-  active,
-  label,
-  onClick,
-}) {
+function ToggleBtn({ active, label, onClick }) {
   return (
     <button
       type="button"
@@ -810,14 +737,7 @@ function Section({ title }) {
   );
 }
 
-function Field({
-  label,
-  name,
-  required,
-  icon,
-  value,
-  onChange,
-}) {
+function Field({ label, name, required, icon, value, onChange }) {
   return (
     <div>
       <label className="block mb-2 font-medium text-sm text-gray-500">
@@ -839,9 +759,7 @@ function Field({
           focus-within:border-[#0078AE]
         "
       >
-        <div className="text-gray-400">
-          {icon}
-        </div>
+        <div className="text-gray-400">{icon}</div>
 
         <input
           required={required}
@@ -860,14 +778,7 @@ function Field({
   );
 }
 
-function SelectField({
-  label,
-  name,
-  required,
-  options,
-  value,
-  onChange,
-}) {
+function SelectField({ label, name, required, options, value, onChange }) {
   return (
     <div>
       <label className="block mb-2 font-medium text-sm text-gray-500">
@@ -893,9 +804,7 @@ function SelectField({
           text-sm
         "
       >
-        <option value="">
-          Select {label}
-        </option>
+        <option value="">Select {label}</option>
 
         {options.map((opt, i) => (
           <option key={i} value={opt}>
@@ -930,7 +839,6 @@ function NextBtn({ action }) {
       "
     >
       Next
-
       <ChevronRight
         size={16}
         className="
