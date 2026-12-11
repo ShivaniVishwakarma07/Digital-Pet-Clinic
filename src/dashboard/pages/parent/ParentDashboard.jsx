@@ -71,6 +71,18 @@ export default function ParentDashboard() {
     prescriptionCount,
   } = data;
 
+  // Show one illustration per registered species, not per consultation.
+  const petIllustrations = [
+    ...new Map(
+      pets.map((pet) => {
+        const species = String(pet.species || "other")
+          .trim()
+          .toLowerCase();
+        return [species, speciesEmoji(species)];
+      }),
+    ),
+  ];
+
   const cancel = async () => {
     if (!window.confirm("Cancel this consultation?")) return;
     setActionError("");
@@ -108,7 +120,19 @@ export default function ParentDashboard() {
           </div>
         </div>
         <div className="hidden h-52 w-80 shrink-0 items-end justify-center self-end rounded-t-full bg-gradient-to-b from-sky-200 to-sky-50 text-8xl lg:flex">
-          🐶🐱
+          <div className="flex max-w-full flex-wrap items-end justify-center gap-2 px-4 pb-2">
+            {petIllustrations.length > 0 ? (
+              petIllustrations.map(([species, emoji]) => (
+                <span key={species} role="img" aria-label={species}>
+                  {emoji}
+                </span>
+              ))
+            ) : (
+              <span role="img" aria-label="Pets">
+                🐾
+              </span>
+            )}
+          </div>
         </div>
       </section>
 
