@@ -10,6 +10,7 @@ import Consultations from "./pages/parent/Consultations.jsx";
 import Prescriptions from "./pages/parent/Prescriptions.jsx";
 import ProfileSettings from "./pages/parent/ProfileSettings.jsx";
 import AdminManagement from "./pages/admin/AdminManagement.jsx";
+import AdminConsultations from "./pages/admin/AdminConsultations.jsx";
 import AdminDashboard, { AdminLayout } from "./pages/admin/AdminDashboard.jsx";
 
 // Mounted by the website router at /parent/* and /admin/*
@@ -48,7 +49,7 @@ export function AdminApp() {
           }
         >
           <Route index element={<AdminDashboard />} />
-          <Route path="consultations" element={<AdminManagement />} />
+          <Route path="consultations" element={<AdminConsultations />} />
           <Route path="appointments" element={<AdminManagement />} />
           <Route path="users" element={<AdminManagement />} />
           <Route path="pets" element={<AdminManagement />} />
