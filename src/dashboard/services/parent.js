@@ -5,8 +5,7 @@ const must = ({ data, error }) => {
   return data;
 };
 
-// Everything below is protected by Row Level Security in Supabase:
-// a parent can only ever receive their own rows, whatever is requested here.
+// Everything below is protected by Supabase Row Level Security.
 export async function loadParentOverview() {
   const nowIso = new Date().toISOString();
   const [pets, upcoming, consultCount, rx, rxCount, vets] = await Promise.all([
@@ -88,4 +87,14 @@ export async function rescheduleConsultation(id, scheduledAt) {
 
 export async function cancelConsultation(id) {
   must(await supabase.rpc("cancel_consultation", { p_id: id }));
+}
+
+export async function loadParentConsultations() {
+  const result = await supabase
+    .from("consultations")
+    .select(
+      "id, type, scheduled_at, status, notes, pet:pets(id, name, species), vet:veterinarians(id, full_name, specialization)",
+    )
+    .order("scheduled_at", { ascending: false });
+  return must(result) || [];
 }

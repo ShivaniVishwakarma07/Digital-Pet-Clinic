@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   PawPrint,
   Pill,
+  Settings,
 } from "lucide-react";
 import DashboardLayout from "../../components/DashboardLayout.jsx";
 
@@ -24,6 +25,7 @@ const links = [
   { to: "/parent/payments", label: "Payments", icon: CreditCard },
   { to: "/parent/doctors", label: "Saved Doctors", icon: Heart },
   { to: "/parent/support", label: "Support", icon: Headphones },
+  { to: "/parent/settings", label: "Profile & Settings", icon: Settings },
 ];
 
 const Help = (
