@@ -20,6 +20,7 @@ import {
   Zap,
 } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../../components/DashboardLayout.jsx";
 import { useLoad } from "../../lib/useLoad.js";
 import { loadAdminOverview } from "../../services/admin.js";
@@ -289,11 +290,11 @@ function ConsultationTypes({ byType, total }) {
   );
 }
 
-function QuickActions({ onAddVet }) {
+function QuickActions({ onAddVet, onAddContent }) {
   const actions = [
     { label: "Add Veterinarian", icon: UserRound, onClick: onAddVet },
     { label: "Create Notice", icon: FileText },
-    { label: "Add Content (Blog/FAQ)", icon: Layers3 },
+    { label: "Add Content (Blog/FAQ)", icon: Layers3, onClick: onAddContent },
     { label: "Send Notification", icon: Megaphone },
   ];
   return (
@@ -464,6 +465,7 @@ export const AdminLayout = () => (
 
 export default function AdminDashboard() {
   const [days, setDays] = useState(30);
+  const navigate = useNavigate();
   const [addVet, setAddVet] = useState(false);
   const { data, error, loading, reload } = useLoad(
     () => loadAdminOverview(days),
@@ -515,7 +517,10 @@ export default function AdminDashboard() {
           byType={stats.by_type}
           total={stats.totals.consultations}
         />
-        <QuickActions onAddVet={() => setAddVet(true)} />
+        <QuickActions
+          onAddVet={() => setAddVet(true)}
+          onAddContent={() => navigate("/admin/content")}
+        />
       </section>
 
       <section className="grid items-start gap-4 2xl:grid-cols-[1.8fr_1fr]">
