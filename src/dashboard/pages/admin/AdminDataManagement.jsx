@@ -167,22 +167,46 @@ async function loadSection(section) {
     if (result.error) throw result.error;
     return Object.fromEntries((result.data || []).map((r) => [r[key], r]));
   };
-  const [owners, pets, vets, parents, consultations] = await Promise.all([
-    fetchMap("profiles", "id", ownerIds, "id,full_name,email,phone"),
-    fetchMap("pets", "id", petIds, "id,name,species,owner_id"),
-    fetchMap("veterinarians", "id", vetIds, "id,full_name,specialization"),
-    fetchMap("profiles", "id", parentIds, "id,full_name,email,phone"),
-    fetchMap(
-      "consultations",
-      "id",
-      consultationIds,
-      "id,ticket,pet_id,parent_id,scheduled_at,status",
+  const [owners, initialPets, vets, parents, consultations] = await Promise.all(
+    [
+      fetchMap("profiles", "id", ownerIds, "id,full_name,email,phone"),
+      fetchMap(
+        "pets",
+        "id",
+        petIds,
+        "id,name,species,owner_id,image_url,photo_url",
+      ),
+      fetchMap("veterinarians", "id", vetIds, "id,full_name,specialization"),
+      fetchMap("profiles", "id", parentIds, "id,full_name,email,phone"),
+      fetchMap(
+        "consultations",
+        "id",
+        consultationIds,
+        "id,ticket,pet_id,parent_id,scheduled_at,status",
+      ),
+    ],
+  );
+  const linkedPetIds = [
+    ...new Set(
+      Object.values(consultations)
+        .map((c) => c.pet_id)
+        .filter(Boolean),
     ),
-  ]);
+  ];
+  const linkedPets = await fetchMap(
+    "pets",
+    "id",
+    linkedPetIds,
+    "id,name,species,owner_id,image_url,photo_url",
+  );
+  const pets = { ...initialPets, ...linkedPets };
   return rows.map((r) => ({
     ...r,
     owner: owners[r.owner_id] || null,
-    pet: pets[r.pet_id] || (section === "pets" ? r : null),
+    pet:
+      pets[r.pet_id] ||
+      pets[consultations[r.consultation_id]?.pet_id] ||
+      (section === "pets" ? r : null),
     vet: vets[r.vet_id] || null,
     parent: parents[r.parent_id] || (r.owner_id ? owners[r.owner_id] : null),
     consultation: consultations[r.consultation_id] || null,
@@ -215,7 +239,19 @@ function DetailModal({ row, section, onClose }) {
   if (!row) return null;
   const entries = Object.entries(row).filter(
     ([key, value]) =>
-      !["owner", "pet", "vet", "parent", "consultation"].includes(key) &&
+      ![
+        "id",
+        "owner_id",
+        "parent_id",
+        "pet_id",
+        "vet_id",
+        "consultation_id",
+        "owner",
+        "pet",
+        "vet",
+        "parent",
+        "consultation",
+      ].includes(key) &&
       value !== null &&
       value !== undefined &&
       typeof value !== "object",
@@ -267,8 +303,24 @@ function DetailModal({ row, section, onClose }) {
           </div>
         )}
         {row.pet && (
-          <div className="mt-3 rounded-xl bg-sky-50 p-3 text-sm">
-            <b>Pet:</b> {row.pet.name || "—"} ({row.pet.species || "—"})
+          <div className="mt-3 flex items-center gap-3 rounded-xl bg-sky-50 p-3 text-sm">
+            {row.pet.image_url || row.pet.photo_url ? (
+              <img
+                src={row.pet.image_url || row.pet.photo_url}
+                alt={row.pet.name || "Pet"}
+                className="h-14 w-14 rounded-xl object-cover"
+              />
+            ) : (
+              <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-white text-2xl">
+                🐾
+              </span>
+            )}
+            <div>
+              <b>Pet:</b> {row.pet.name || "—"}
+              <div className="text-xs text-slate-500">
+                {row.pet.species || ""}
+              </div>
+            </div>
           </div>
         )}
         {row.vet && (

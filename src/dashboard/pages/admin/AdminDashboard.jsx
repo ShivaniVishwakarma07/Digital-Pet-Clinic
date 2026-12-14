@@ -43,6 +43,7 @@ const adminLinks = [
   { to: "/admin/veterinarians", label: "Veterinarians", icon: Stethoscope },
   { to: "/admin/prescriptions", label: "Prescriptions", icon: Pill },
   { to: "/admin/medical-records", label: "Medical Records", icon: FileText },
+  { to: "/admin/vaccinations", label: "Vaccinations & Reminders", icon: Pill },
   { to: "/admin/payments", label: "Payments", icon: CreditCard },
   { to: "/admin/reports", label: "Reports & Analytics", icon: BarChart3 },
   { to: "/admin/content", label: "Content Management", icon: Layers3 },
@@ -424,7 +425,10 @@ function PlatformSummary({ t }) {
     <div className="dash-card p-4 sm:p-5">
       <div className="mb-2 flex items-center justify-between">
         <h2 className="font-bold text-slate-900">Platform Summary</h2>
-        <button className="text-sm font-semibold text-[#075b9a]">
+        <button
+          onClick={() => window.location.assign("/admin/reports")}
+          className="text-sm font-semibold text-[#075b9a]"
+        >
           View Reports →
         </button>
       </div>

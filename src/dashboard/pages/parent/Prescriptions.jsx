@@ -9,9 +9,9 @@ async function loadPrescriptions(parentId) {
   const { data, error } = await supabase
     .from("prescriptions")
     .select(
-      "id, title, issued_on, file_url, pet:pets!inner(name, owner_id), vet:veterinarians(full_name)",
+      "id, title, details, issued_on, file_url, pet:pets(name), vet:veterinarians(full_name)",
     )
-    .eq("pet.owner_id", parentId)
+    .eq("parent_id", parentId)
     .order("issued_on", { ascending: false });
   if (error) throw new Error(error.message);
   return data || [];
