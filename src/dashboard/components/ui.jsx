@@ -1,10 +1,13 @@
 import { ArrowRight } from "lucide-react";
 
-export const SectionHeader = ({ title, action }) => (
+export const SectionHeader = ({ title, action, onClick }) => (
   <div className="mb-4 flex items-center justify-between">
     <h2 className="text-lg font-bold">{title}</h2>
     {action && (
-      <button className="flex items-center gap-1 text-sm font-medium text-[#0077b6]">
+      <button
+        onClick={onClick}
+        className="flex items-center gap-1 text-sm font-medium text-[#0077b6]"
+      >
         {action} <ArrowRight size={14} />
       </button>
     )}

@@ -33,6 +33,7 @@ import {
   speciesEmoji,
 } from "../../lib/format.js";
 import { Badge } from "../../components/ui.jsx";
+import { supabase } from "../../../lib/supabase.js";
 
 const adminLinks = [
   { to: "/admin", label: "Dashboard", icon: ShieldCheck, end: true },
@@ -291,12 +292,21 @@ function ConsultationTypes({ byType, total }) {
   );
 }
 
-function QuickActions({ onAddVet, onAddContent }) {
+function QuickActions({
+  onAddVet,
+  onAddContent,
+  onCreateNotice,
+  onSendNotification,
+}) {
   const actions = [
     { label: "Add Veterinarian", icon: UserRound, onClick: onAddVet },
-    { label: "Create Notice", icon: FileText },
+    { label: "Create Notice", icon: FileText, onClick: onCreateNotice },
     { label: "Add Content (Blog/FAQ)", icon: Layers3, onClick: onAddContent },
-    { label: "Send Notification", icon: Megaphone },
+    {
+      label: "Send Notification",
+      icon: Megaphone,
+      onClick: onSendNotification,
+    },
   ];
   return (
     <div className="rounded-2xl bg-gradient-to-br from-[#1685c4] to-[#07558d] p-4 text-white shadow-sm sm:p-5">
@@ -320,12 +330,15 @@ function QuickActions({ onAddVet, onAddContent }) {
   );
 }
 
-function RecentConsultations({ rows }) {
+function RecentConsultations({ rows, onViewAll }) {
   return (
     <div className="dash-card min-w-0 overflow-hidden p-4 sm:p-5">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="font-bold text-slate-900">Recent Consultations</h2>
-        <button className="flex items-center gap-1 text-sm font-semibold text-[#075b9a]">
+        <button
+          onClick={onViewAll}
+          className="flex items-center gap-1 text-sm font-semibold text-[#075b9a]"
+        >
           View All <ArrowRight size={15} />
         </button>
       </div>
@@ -467,10 +480,138 @@ export const AdminLayout = () => (
   />
 );
 
+function BroadcastModal({ kind, onClose, onSent }) {
+  const [title, setTitle] = useState("");
+  const [message, setMessage] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const isNotice = kind === "notice";
+  const submit = async (e) => {
+    e.preventDefault();
+    setSending(true);
+    setError("");
+    try {
+      const { data: parents, error: parentError } = await supabase
+        .from("profiles")
+        .select("id")
+        .eq("role", "parent");
+      if (parentError) throw parentError;
+      if (!parents?.length)
+        throw new Error("No registered pet parents were found.");
+      const { data: authData } = await supabase.auth.getUser();
+      const rows = parents.map((parent) => ({
+        recipient_id: parent.id,
+        created_by: authData.user?.id || null,
+        title: title.trim(),
+        message: message.trim(),
+        type: isNotice ? "notice" : "notification",
+      }));
+      const { error: insertError } = await supabase
+        .from("notifications")
+        .insert(rows);
+      if (insertError) throw insertError;
+      onSent(
+        `${isNotice ? "Notice" : "Notification"} sent to ${parents.length} pet parent(s).`,
+      );
+    } catch (err) {
+      setError(err.message || "Could not send this message.");
+    } finally {
+      setSending(false);
+    }
+  };
+  return (
+    <div
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/50 p-4"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget && !sending) onClose();
+      }}
+    >
+      <form
+        onSubmit={submit}
+        className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl"
+      >
+        <div className="mb-5 flex items-center justify-between">
+          <div>
+            <h2 className="text-xl font-bold text-slate-900">
+              {isNotice ? "Create Notice" : "Send Notification"}
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              This will be delivered to all registered pet parents in their
+              dashboard notification panel.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={sending}
+            className="rounded-lg px-3 py-1 text-slate-500 hover:bg-slate-100"
+          >
+            ✕
+          </button>
+        </div>
+        <label className="block text-sm font-semibold text-slate-700">
+          Title
+          <input
+            required
+            maxLength={120}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className="mt-1 w-full rounded-xl border border-slate-200 p-3 font-normal outline-none focus:border-sky-500"
+            placeholder="Enter title"
+          />
+        </label>
+        <label className="mt-4 block text-sm font-semibold text-slate-700">
+          Message
+          <textarea
+            required
+            rows={4}
+            maxLength={2000}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            className="mt-1 w-full rounded-xl border border-slate-200 p-3 font-normal outline-none focus:border-sky-500"
+            placeholder="Write your message..."
+          />
+        </label>
+        {error && (
+          <p
+            role="alert"
+            className="mt-3 rounded-lg bg-rose-50 p-3 text-sm text-rose-700"
+          >
+            {error}
+          </p>
+        )}
+        <div className="mt-5 flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={sending}
+            className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={sending}
+            className="rounded-xl bg-[#0877b7] px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          >
+            {sending
+              ? "Sending..."
+              : isNotice
+                ? "Publish Notice"
+                : "Send Notification"}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
 export default function AdminDashboard() {
   const [days, setDays] = useState(30);
   const navigate = useNavigate();
   const [addVet, setAddVet] = useState(false);
+  const [broadcastKind, setBroadcastKind] = useState(null);
+  const [broadcastSuccess, setBroadcastSuccess] = useState("");
   const { data, error, loading, reload } = useLoad(
     () => loadAdminOverview(days),
     [days],
@@ -524,13 +665,42 @@ export default function AdminDashboard() {
         <QuickActions
           onAddVet={() => setAddVet(true)}
           onAddContent={() => navigate("/admin/content")}
+          onCreateNotice={() => {
+            setBroadcastSuccess("");
+            setBroadcastKind("notice");
+          }}
+          onSendNotification={() => {
+            setBroadcastSuccess("");
+            setBroadcastKind("notification");
+          }}
         />
       </section>
 
       <section className="grid items-start gap-4 2xl:grid-cols-[1.8fr_1fr]">
-        <RecentConsultations rows={recent} />
+        <RecentConsultations
+          rows={recent}
+          onViewAll={() => navigate("/admin/consultations")}
+        />
         <PlatformSummary t={stats.totals} />
       </section>
+      {broadcastSuccess && (
+        <div
+          role="status"
+          className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700"
+        >
+          {broadcastSuccess}
+        </div>
+      )}
+      {broadcastKind && (
+        <BroadcastModal
+          kind={broadcastKind}
+          onClose={() => setBroadcastKind(null)}
+          onSent={(message) => {
+            setBroadcastKind(null);
+            setBroadcastSuccess(message);
+          }}
+        />
+      )}
       {addVet && (
         <AddVetModal
           onClose={() => setAddVet(false)}

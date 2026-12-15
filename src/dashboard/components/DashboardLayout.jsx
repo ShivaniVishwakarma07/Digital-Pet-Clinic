@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { Bell, ChevronDown, LogOut, Menu, Search, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "../../lib/supabase.js";
 import { useAuth } from "../context/AuthContext.jsx";
 
 // Shared shell (sidebar + top bar) used by all three roles. Only `links` differ.
@@ -8,6 +9,83 @@ export default function DashboardLayout({ links, searchPlaceholder, support }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notifications, setNotifications] = useState([]);
+  const [notificationError, setNotificationError] = useState("");
+
+  const loadNotifications = async () => {
+    if (!user?.id) return;
+    const { data, error } = await supabase
+      .from("notifications")
+      .select("id, title, message, type, read_at, created_at")
+      .eq("recipient_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(20);
+    if (error) {
+      setNotificationError(error.message);
+      return;
+    }
+    setNotificationError("");
+    setNotifications(data || []);
+  };
+
+  useEffect(() => {
+    loadNotifications();
+    if (!user?.id) return;
+    const channel = supabase
+      .channel(`dashboard-notifications-${user.id}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "notifications",
+          filter: `recipient_id=eq.${user.id}`,
+        },
+        loadNotifications,
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [user?.id]);
+
+  const unreadCount = notifications.filter((item) => !item.read_at).length;
+  const markNotificationRead = async (item) => {
+    if (!item.read_at) {
+      const { error } = await supabase
+        .from("notifications")
+        .update({ read_at: new Date().toISOString() })
+        .eq("id", item.id)
+        .eq("recipient_id", user.id);
+      if (error) {
+        setNotificationError(error.message);
+        return;
+      }
+      setNotifications((items) =>
+        items.map((n) =>
+          n.id === item.id ? { ...n, read_at: new Date().toISOString() } : n,
+        ),
+      );
+    }
+  };
+  const markAllRead = async () => {
+    const { error } = await supabase
+      .from("notifications")
+      .update({ read_at: new Date().toISOString() })
+      .eq("recipient_id", user.id)
+      .is("read_at", null);
+    if (error) {
+      setNotificationError(error.message);
+      return;
+    }
+    setNotifications((items) =>
+      items.map((n) => ({
+        ...n,
+        read_at: n.read_at || new Date().toISOString(),
+      })),
+    );
+  };
 
   const nav = (
     <nav className="flex flex-col gap-1 px-3">
@@ -80,10 +158,81 @@ export default function DashboardLayout({ links, searchPlaceholder, support }) {
             />
           </div>
           <div className="ml-auto flex items-center gap-4">
-            <button className="relative">
-              <Bell size={21} />
-              <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-sky-500" />
-            </button>
+            <div className="relative">
+              <button
+                type="button"
+                aria-label="Notifications"
+                onClick={() => {
+                  setNotificationsOpen((v) => !v);
+                  if (!notificationsOpen) loadNotifications();
+                }}
+                className="relative rounded-full p-2 hover:bg-slate-100"
+              >
+                <Bell size={21} />
+                {unreadCount > 0 && (
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-sky-600 px-1 text-[10px] font-bold text-white">
+                    {unreadCount > 9 ? "9+" : unreadCount}
+                  </span>
+                )}
+              </button>
+              {notificationsOpen && (
+                <div className="absolute right-0 top-12 z-50 w-[min(360px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-xl">
+                  <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+                    <div>
+                      <h3 className="font-bold text-slate-900">
+                        Notifications
+                      </h3>
+                      <p className="text-xs text-slate-500">
+                        {unreadCount} unread
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={markAllRead}
+                      disabled={!unreadCount}
+                      className="text-xs font-semibold text-[#0877b7] disabled:opacity-40"
+                    >
+                      Mark all read
+                    </button>
+                  </div>
+                  <div className="max-h-96 overflow-y-auto">
+                    {notificationError ? (
+                      <p className="p-4 text-xs text-rose-600">
+                        {notificationError}
+                      </p>
+                    ) : notifications.length === 0 ? (
+                      <p className="p-6 text-center text-sm text-slate-500">
+                        You’re all caught up.
+                      </p>
+                    ) : (
+                      notifications.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => markNotificationRead(item)}
+                          className={`block w-full border-b border-slate-100 px-4 py-3 text-left hover:bg-slate-50 ${!item.read_at ? "bg-sky-50/60" : ""}`}
+                        >
+                          <span className="flex items-center justify-between gap-2">
+                            <strong className="text-sm text-slate-800">
+                              {item.title}
+                            </strong>
+                            {!item.read_at && (
+                              <span className="h-2 w-2 rounded-full bg-sky-600" />
+                            )}
+                          </span>
+                          <span className="mt-1 block text-xs leading-5 text-slate-600">
+                            {item.message}
+                          </span>
+                          <span className="mt-1 block text-[10px] text-slate-400">
+                            {new Date(item.created_at).toLocaleString()}
+                          </span>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
             <div className="flex items-center gap-3 border-l pl-4">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0077b6] text-sm font-bold text-white">
                 {user.name

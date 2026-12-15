@@ -156,9 +156,11 @@ export default function ParentDashboard() {
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
               {pets.map((p) => (
-                <div
+                <button
                   key={p.id}
-                  className="flex items-center gap-3 rounded-xl border border-slate-200 p-3"
+                  type="button"
+                  onClick={() => setModal({ kind: "pet-details", pet: p })}
+                  className="flex w-full items-center gap-3 rounded-xl border border-slate-200 p-3 text-left transition hover:border-[#0077b6] hover:bg-sky-50/40"
                 >
                   <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-amber-50 text-4xl">
                     {speciesEmoji(p.species)}
@@ -175,7 +177,7 @@ export default function ParentDashboard() {
                     </Badge>
                   </div>
                   <ChevronRight size={18} className="text-slate-400" />
-                </div>
+                </button>
               ))}
             </div>
           )}
@@ -225,7 +227,11 @@ export default function ParentDashboard() {
       {/* Upcoming + prescriptions */}
       <section className="grid gap-6 lg:grid-cols-2">
         <div className="dash-card p-5">
-          <SectionHeader title="Upcoming Consultation" action="View All" />
+          <SectionHeader
+            title="Upcoming Consultation"
+            action="View All"
+            onClick={() => navigate("/parent/consultations")}
+          />
           {!upcoming ? (
             <p className="py-6 text-center text-sm text-slate-500">
               No upcoming consultations. Book one whenever you need.
@@ -274,7 +280,11 @@ export default function ParentDashboard() {
         </div>
 
         <div className="dash-card p-5">
-          <SectionHeader title="Recent Prescriptions" action="View All" />
+          <SectionHeader
+            title="Recent Prescriptions"
+            action="View All"
+            onClick={() => navigate("/parent/prescriptions")}
+          />
           {prescriptions.length === 0 ? (
             <p className="py-6 text-center text-sm text-slate-500">
               No prescriptions yet.
@@ -318,6 +328,83 @@ export default function ParentDashboard() {
         </div>
       </section>
 
+      {modal?.kind === "pet-details" && modal.pet && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setModal(null);
+          }}
+        >
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-xl font-bold text-slate-900">Pet Details</h2>
+              <button
+                type="button"
+                onClick={() => setModal(null)}
+                className="rounded-lg px-3 py-1 text-slate-500 hover:bg-slate-100"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="flex items-center gap-4">
+              {modal.pet.image_url ? (
+                <img
+                  src={modal.pet.image_url}
+                  alt={modal.pet.name}
+                  className="h-20 w-20 rounded-2xl object-cover"
+                />
+              ) : (
+                <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-amber-50 text-4xl">
+                  {speciesEmoji(modal.pet.species)}
+                </div>
+              )}
+              <div>
+                <h3 className="text-lg font-bold">{modal.pet.name}</h3>
+                <p className="capitalize text-sm text-slate-500">
+                  {modal.pet.species || "—"}
+                  {modal.pet.breed ? ` • ${modal.pet.breed}` : ""}
+                </p>
+              </div>
+            </div>
+            <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
+              <div className="rounded-xl bg-slate-50 p-3">
+                <p className="text-slate-500">Age</p>
+                <p className="font-semibold">
+                  {ageLabel(modal.pet.date_of_birth)}
+                </p>
+              </div>
+              <div className="rounded-xl bg-slate-50 p-3">
+                <p className="text-slate-500">Gender</p>
+                <p className="font-semibold capitalize">
+                  {modal.pet.gender || "—"}
+                </p>
+              </div>
+              <div className="rounded-xl bg-slate-50 p-3">
+                <p className="text-slate-500">Weight</p>
+                <p className="font-semibold">
+                  {modal.pet.weight_kg ? `${modal.pet.weight_kg} kg` : "—"}
+                </p>
+              </div>
+              <div className="rounded-xl bg-slate-50 p-3">
+                <p className="text-slate-500">Health</p>
+                <p className="font-semibold">
+                  {modal.pet.health_status || "—"}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setModal(null);
+                navigate("/parent/pets");
+              }}
+              className="mt-5 w-full rounded-xl bg-[#0077b6] px-4 py-3 text-sm font-semibold text-white"
+            >
+              Open My Pets
+            </button>
+          </div>
+        </div>
+      )}
       {modal?.kind === "pet" && (
         <AddPetModal
           ownerId={user.id}
