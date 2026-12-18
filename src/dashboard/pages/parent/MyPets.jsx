@@ -12,6 +12,7 @@ import {
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useLoad } from "../../lib/useLoad.js";
 import { ageLabel, speciesEmoji } from "../../lib/format.js";
+import { petImageFor } from "../../lib/petImages.js";
 import { addPet } from "../../services/parent.js";
 import { loadMyPets, updateMyPet, deleteMyPet } from "../../services/pets.js";
 
@@ -252,7 +253,11 @@ export default function MyPets() {
                   />
                 ) : (
                   <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-amber-50 text-4xl">
-                    {speciesEmoji(pet.species)}
+                    <img
+                      src={pet.image_url || petImageFor(pet.species)}
+                      alt={pet.name || "Pet"}
+                      className="h-full w-full object-contain"
+                    />
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
@@ -330,7 +335,13 @@ export default function MyPets() {
                     />
                   ) : (
                     <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-amber-50 text-5xl">
-                      {speciesEmoji(selected.species)}
+                      <img
+                        src={
+                          selected.image_url || petImageFor(selected.species)
+                        }
+                        alt={selected.name || "Pet"}
+                        className="h-full w-full object-contain"
+                      />
                     </div>
                   )}
                   <div>

@@ -12,7 +12,7 @@ export async function loadAdminOverview(days = 30) {
     supabase
       .from("consultations")
       .select(
-        "id, ticket, type, status, scheduled_at, pet:pets(name, species, date_of_birth), parent:profiles!parent_id(full_name), vet:veterinarians(full_name)",
+        "id, ticket, type, status, scheduled_at, pet:pets(name, species, date_of_birth, image_url), parent:profiles!parent_id(full_name), vet:veterinarians(full_name)",
       )
       .order("created_at", { ascending: false })
       .limit(5),

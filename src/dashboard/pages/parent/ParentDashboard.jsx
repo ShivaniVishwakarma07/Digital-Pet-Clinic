@@ -1,7 +1,6 @@
 import {
   CalendarDays,
   ChevronRight,
-  Download,
   FileText,
   MessageSquare,
   Phone,
@@ -23,14 +22,10 @@ import {
   BookModal,
   RescheduleModal,
 } from "../../components/modals.jsx";
-import {
-  ageLabel,
-  fmtDate,
-  fmtDay,
-  fmtTime,
-  speciesEmoji,
-} from "../../lib/format.js";
+import { ageLabel, fmtDate, fmtDay, fmtTime } from "../../lib/format.js";
 import { Badge, SectionHeader, StatCard } from "../../components/ui.jsx";
+import { petImageFor } from "../../lib/petImages.js";
+import heroPets from "../../../assets/pets/dog-cat-hero.png";
 
 const quick = [
   { label: "Video Consultation", icon: Video, book: "video" },
@@ -71,18 +66,6 @@ export default function ParentDashboard() {
     prescriptionCount,
   } = data;
 
-  // Show one illustration per registered species, not per consultation.
-  const petIllustrations = [
-    ...new Map(
-      pets.map((pet) => {
-        const species = String(pet.species || "other")
-          .trim()
-          .toLowerCase();
-        return [species, speciesEmoji(species)];
-      }),
-    ),
-  ];
-
   const cancel = async () => {
     if (!window.confirm("Cancel this consultation?")) return;
     setActionError("");
@@ -97,8 +80,8 @@ export default function ParentDashboard() {
   return (
     <div className="mx-auto max-w-[1200px] space-y-6">
       {/* Welcome */}
-      <section className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-        <div className="lg:max-w-[60%]">
+      <section className="relative flex min-h-[230px] flex-col gap-6 overflow-hidden rounded-2xl bg-gradient-to-r from-[#f4f9ff] via-[#f4f9ff] to-[#e2f1ff] px-5 py-6 sm:px-7 lg:flex-row lg:items-center lg:justify-between">
+        <div className="relative z-10 lg:max-w-[62%]">
           <p className="text-slate-500">Welcome back,</p>
           <h1 className="text-4xl font-extrabold">Hi {first} 👋</h1>
           <p className="mt-2 max-w-md text-slate-600">
@@ -119,20 +102,12 @@ export default function ParentDashboard() {
             />
           </div>
         </div>
-        <div className="hidden h-52 w-80 shrink-0 items-end justify-center self-end rounded-t-full bg-gradient-to-b from-sky-200 to-sky-50 text-8xl lg:flex">
-          <div className="flex max-w-full flex-wrap items-end justify-center gap-2 px-4 pb-2">
-            {petIllustrations.length > 0 ? (
-              petIllustrations.map(([species, emoji]) => (
-                <span key={species} role="img" aria-label={species}>
-                  {emoji}
-                </span>
-              ))
-            ) : (
-              <span role="img" aria-label="Pets">
-                🐾
-              </span>
-            )}
-          </div>
+        <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[36%] items-end justify-center overflow-hidden pt-4 lg:flex">
+          <img
+            src={heroPets}
+            alt="A dog and a cat"
+            className="h-full w-full object-contain object-bottom opacity-95 mix-blend-multiply [mask-image:linear-gradient(to_bottom,black_85%,transparent_100%)]"
+          />
         </div>
       </section>
 
@@ -162,8 +137,12 @@ export default function ParentDashboard() {
                   onClick={() => setModal({ kind: "pet-details", pet: p })}
                   className="flex w-full items-center gap-3 rounded-xl border border-slate-200 p-3 text-left transition hover:border-[#0077b6] hover:bg-sky-50/40"
                 >
-                  <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-amber-50 text-4xl">
-                    {speciesEmoji(p.species)}
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-sky-50">
+                    <img
+                      src={p.image_url || petImageFor(p.species)}
+                      alt={p.name || p.species || "Pet"}
+                      className="h-full w-full object-contain"
+                    />
                   </div>
                   <div className="flex-1">
                     <p className="font-bold">{p.name}</p>
@@ -306,21 +285,6 @@ export default function ParentDashboard() {
                       {fmtDay(r.issued_on)}
                     </p>
                   </div>
-                  {r.file_url ? (
-                    <a
-                      href={r.file_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[#0077b6]"
-                      title="Download"
-                    >
-                      <Download size={19} />
-                    </a>
-                  ) : (
-                    <span className="text-slate-300" title="No file attached">
-                      <Download size={19} />
-                    </span>
-                  )}
                 </li>
               ))}
             </ul>
@@ -347,17 +311,11 @@ export default function ParentDashboard() {
               </button>
             </div>
             <div className="flex items-center gap-4">
-              {modal.pet.image_url ? (
-                <img
-                  src={modal.pet.image_url}
-                  alt={modal.pet.name}
-                  className="h-20 w-20 rounded-2xl object-cover"
-                />
-              ) : (
-                <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-amber-50 text-4xl">
-                  {speciesEmoji(modal.pet.species)}
-                </div>
-              )}
+              <img
+                src={modal.pet.image_url || petImageFor(modal.pet.species)}
+                alt={modal.pet.name || "Pet"}
+                className="h-20 w-20 rounded-2xl bg-sky-50 object-contain"
+              />
               <div>
                 <h3 className="text-lg font-bold">{modal.pet.name}</h3>
                 <p className="capitalize text-sm text-slate-500">

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Download, FileText, Pill } from "lucide-react";
+import { FileText, Pill } from "lucide-react";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useLoad } from "../../lib/useLoad.js";
 import { supabase } from "../../../lib/supabase.js";
@@ -23,34 +23,6 @@ export default function Prescriptions() {
     () => loadPrescriptions(user.id),
     [user.id],
   );
-  const [downloadError, setDownloadError] = useState("");
-  const download = async (item) => {
-    setDownloadError("");
-    if (!item.file_url) {
-      setDownloadError(
-        "No prescription file has been uploaded for this record.",
-      );
-      return;
-    }
-    try {
-      const response = await fetch(item.file_url);
-      if (!response.ok) throw new Error("The file could not be downloaded.");
-      const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = `${(item.title || "prescription").replace(/[^a-z0-9-_]/gi, "_")}.pdf`;
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      URL.revokeObjectURL(url);
-    } catch (err) {
-      // A new tab still lets the parent access files when the host blocks cross-origin downloads.
-      window.open(item.file_url, "_blank", "noopener,noreferrer");
-      setDownloadError(err.message || "Opening the file in a new tab instead.");
-    }
-  };
-
   if (loading)
     return <p className="p-6 text-slate-500">Loading prescriptions…</p>;
   if (error)
@@ -67,14 +39,9 @@ export default function Prescriptions() {
           Prescriptions
         </h1>
         <p className="mt-1 text-slate-500">
-          View and download prescriptions issued for your pets.
+          View prescriptions issued for your pets.
         </p>
       </div>
-      {downloadError && (
-        <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
-          {downloadError}
-        </p>
-      )}
       {!data?.length ? (
         <div className="dash-card px-6 py-12 text-center">
           <Pill className="mx-auto mb-3 text-slate-400" size={34} />
@@ -105,14 +72,16 @@ export default function Prescriptions() {
                   Issued {item.issued_on ? fmtDate(item.issued_on) : "—"}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => download(item)}
-                disabled={!item.file_url}
-                className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[#0077b6] px-3 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <Download size={16} /> Download
-              </button>
+              {item.file_url && (
+                <a
+                  href={item.file_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="shrink-0 rounded-lg border border-sky-100 px-3 py-2 text-xs font-semibold text-[#0077b6] hover:bg-sky-50"
+                >
+                  View
+                </a>
+              )}
             </article>
           ))}
         </div>

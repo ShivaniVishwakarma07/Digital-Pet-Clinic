@@ -26,7 +26,8 @@ import {
 } from "lucide-react";
 import { supabase } from "../../../lib/supabase.js";
 import { useLoad } from "../../lib/useLoad.js";
-import { ageLabel, fmtDay, fmtTime, speciesEmoji } from "../../lib/format.js";
+import { ageLabel, fmtDay, fmtTime } from "../../lib/format.js";
+import { petImageFor } from "../../lib/petImages.js";
 
 const STATUSES = ["all", "scheduled", "in_progress", "completed", "cancelled"];
 const STATUS_LABEL = {
@@ -46,7 +47,7 @@ async function loadConsultations() {
   const { data, error } = await supabase
     .from("consultations")
     .select(
-      "id, ticket, type, status, scheduled_at, created_at, notes, pet:pets(id, name, species, breed, date_of_birth, weight_kg), parent:profiles!parent_id(id, full_name), vet:veterinarians(id, full_name, specialization)",
+      "id, ticket, type, status, scheduled_at, created_at, notes, pet:pets(id, name, species, breed, date_of_birth, weight_kg, image_url, photo_url), parent:profiles!parent_id(id, full_name), vet:veterinarians(id, full_name, specialization)",
     )
     .order("scheduled_at", { ascending: false });
   if (error) throw new Error(error.message);
@@ -604,7 +605,15 @@ export default function AdminConsultations() {
                         <td className="px-3 py-3">
                           <div className="flex items-center gap-2">
                             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-xl">
-                              {speciesEmoji(r.pet?.species)}
+                              <img
+                                src={
+                                  r.pet?.image_url ||
+                                  r.pet?.photo_url ||
+                                  petImageFor(r.pet?.species)
+                                }
+                                alt={r.pet?.name || "Pet"}
+                                className="h-full w-full rounded-xl object-contain"
+                              />
                             </span>
                             <span className="min-w-0">
                               <strong className="block max-w-[100px] truncate text-xs text-slate-800">
@@ -759,7 +768,15 @@ export default function AdminConsultations() {
             <div className="grid grid-cols-3 gap-2 border-b border-slate-100 p-4">
               <div className="min-w-0">
                 <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-2xl">
-                  {speciesEmoji(selected.pet?.species)}
+                  <img
+                    src={
+                      selected.pet?.image_url ||
+                      selected.pet?.photo_url ||
+                      petImageFor(selected.pet?.species)
+                    }
+                    alt={selected.pet?.name || "Pet"}
+                    className="h-full w-full rounded-xl object-contain"
+                  />
                 </div>
                 <strong className="block truncate text-xs text-slate-800">
                   {selected.pet?.name || "Pet"}

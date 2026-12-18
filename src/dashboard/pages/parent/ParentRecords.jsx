@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  Download,
   Search,
   RefreshCw,
   FileText,
@@ -10,6 +9,7 @@ import {
 } from "lucide-react";
 import { supabase } from "../../../lib/supabase.js";
 import { useAuth } from "../../context/AuthContext.jsx";
+import { petImageFor } from "../../lib/petImages.js";
 
 const CONFIG = {
   records: {
@@ -70,24 +70,6 @@ const money = (v) =>
     currency: "INR",
     maximumFractionDigits: 2,
   }).format(Number(v || 0));
-const csv = (rows, name) => {
-  if (!rows.length) return;
-  const cols = Object.keys(rows[0]);
-  const body = [
-    cols.join(","),
-    ...rows.map((r) =>
-      cols
-        .map((c) => `"${String(r[c] ?? "").replaceAll('"', '""')}"`)
-        .join(","),
-    ),
-  ].join("\n");
-  const url = URL.createObjectURL(new Blob([body], { type: "text/csv" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `${name}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
-};
 
 function RecordsView({ kind }) {
   const cfg = CONFIG[kind];
@@ -225,19 +207,6 @@ function RecordsView({ kind }) {
             className="w-full rounded-full border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm outline-none focus:border-sky-500"
           />
         </div>
-        <button
-          onClick={load}
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm"
-        >
-          <RefreshCw size={15} /> Refresh
-        </button>
-        <button
-          onClick={() => csv(filtered, `dpc-${kind}`)}
-          disabled={!filtered.length}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0077b6] px-4 py-3 text-sm font-semibold text-white disabled:opacity-40"
-        >
-          <Download size={15} /> Export CSV
-        </button>
       </div>
       <div className="dash-card overflow-hidden">
         {loading ? (
@@ -274,17 +243,15 @@ function RecordsView({ kind }) {
                   <tr key={r.id} className="border-t border-slate-100">
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-2">
-                        {r.pet?.image_url || r.pet?.photo_url ? (
-                          <img
-                            src={r.pet.image_url || r.pet.photo_url}
-                            alt={r.pet.name || "Pet"}
-                            className="h-10 w-10 rounded-lg object-cover"
-                          />
-                        ) : (
-                          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-sky-50">
-                            🐾
-                          </span>
-                        )}
+                        <img
+                          src={
+                            r.pet?.image_url ||
+                            r.pet?.photo_url ||
+                            petImageFor(r.pet?.species)
+                          }
+                          alt={r.pet?.name || "Pet"}
+                          className="h-10 w-10 rounded-lg bg-sky-50 object-contain"
+                        />
                         <span>
                           <b className="block text-slate-800">
                             {r.pet?.name || "Pet"}
